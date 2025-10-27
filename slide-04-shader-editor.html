@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 4: Shader Editor & Node System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e6ba8 0%, #ff8c42 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px;
+        }
+        h1 {
+            color: #1e6ba8;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h2 {
+            color: #ff8c42;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1e6ba8;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #2a7fbd;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: #fff5e6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .node-card {
+            background: #f9f9f9;
+            border-left: 5px solid #1e6ba8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        .nav-btn {
+            background: #1e6ba8;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #ff8c42;
+            color: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .keyword {
+            color: #c586c0;
+            font-weight: bold;
+        }
+        .string {
+            color: #ce9178;
+        }
+        .comment {
+            color: #6a9955;
+        }
+        .function {
+            color: #dcdcaa;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #1e6ba8;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎛️ Shader Editor & Node System</h1>
+        <p style="text-align: center; font-size: 1.2em; color: #666; margin-bottom: 40px;">
+            Part 4: Membuat Material Kompleks dengan Nodes
+        </p>
+
+        <h2>Apa itu Shader Editor?</h2>
+        <p>
+            <span class="highlight">Shader Editor</span> adalah workspace di Blender untuk membuat dan mengedit 
+            material menggunakan <strong>node-based system</strong>. Sistem ini memberikan fleksibilitas tinggi 
+            untuk membuat material kompleks dengan menghubungkan berbagai nodes.
+        </p>
+
+        <div class="info-box">
+            <h3>🔑 Keuntungan Node-Based System:</h3>
+            <ul>
+                <li><strong>Visual:</strong> Workflow visual yang mudah dipahami</li>
+                <li><strong>Modular:</strong> Combine multiple effects dengan mudah</li>
+                <li><strong>Non-Destructive:</strong> Mudah diubah tanpa merusak hasil sebelumnya</li>
+                <li><strong>Powerful:</strong> Dapat membuat material sangat kompleks</li>
+                <li><strong>Reusable:</strong> Node groups dapat digunakan kembali</li>
+            </ul>
+        </div>
+
+        <h2>Kategori Nodes</h2>
+
+        <table>
+            <tr>
+                <th>Kategori</th>
+                <th>Fungsi</th>
+                <th>Contoh Nodes</th>
+            </tr>
+            <tr>
+                <td><strong>Input</strong></td>
+                <td>Sumber data (texture, coordinates, attributes)</td>
+                <td>Image Texture, Texture Coordinate, RGB, Value</td>
+            </tr>
+            <tr>
+                <td><strong>Shader</strong></td>
+                <td>Menentukan cara cahaya berinteraksi</td>
+                <td>Principled BSDF, Emission, Glass, Translucent</td>
+            </tr>
+            <tr>
+                <td><strong>Color</strong></td>
+                <td>Manipulasi warna</td>
+                <td>MixRGB, ColorRamp, Hue/Saturation, Bright/Contrast</td>
+            </tr>
+            <tr>
+                <td><strong>Vector</strong></td>
+                <td>Manipulasi koordinat dan arah</td>
+                <td>Mapping, Normal Map, Bump, Vector Math</td>
+            </tr>
+            <tr>
+                <td><strong>Converter</strong></td>
+                <td>Konversi antar tipe data</td>
+                <td>Math, ColorRamp, Separate RGB, Combine RGB</td>
+            </tr>
+            <tr>
+                <td><strong>Output</strong></td>
+                <td>Output akhir material</td>
+                <td>Material Output</td>
+            </tr>
+        </table>
+
+        <h2>Socket Types (Tipe Koneksi)</h2>
+        <ul>
+            <li><strong style="color: #90ee90;">🟢 Green (Shader):</strong> Data shader (BSDF, etc.)</li>
+            <li><strong style="color: #ffeb3b;">🟡 Yellow (Color):</strong> RGB/RGBA color data</li>
+            <li><strong style="color: #9e9e9e;">⚪ Gray (Value):</strong> Single numeric value</li>
+            <li><strong style="color: #64b5f6;">🔵 Blue (Vector):</strong> XYZ coordinates atau RGB sebagai vector</li>
+        </ul>
+
+        <h2>Contoh Code: Membuat Node dan Koneksi</h2>
+        <div class="code-block"><pre><code><span class="keyword">import</span> bpy
+
+<span class="keyword">def</span> <span class="function">create_basic_node_setup</span>(mat_name):
+    <span class="string">"""Membuat material dengan node setup dasar"""</span>
+    
+    <span class="comment"># Buat material</span>
+    mat = bpy.data.materials.<span class="function">new</span>(name=mat_name)
+    mat.use_nodes = <span class="keyword">True</span>
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    
+    <span class="comment"># Clear default nodes</span>
+    nodes.<span class="function">clear</span>()
+    
+    <span class="comment"># Buat Texture Coordinate node</span>
+    tex_coord = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexCoord'</span>)
+    tex_coord.location = (-<span class="keyword">800</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Buat Mapping node (untuk scale, rotate, translate)</span>
+    mapping = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeMapping'</span>)
+    mapping.location = (-<span class="keyword">600</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Buat Image Texture node</span>
+    tex_image = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexImage'</span>)
+    tex_image.location = (-<span class="keyword">400</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Buat Principled BSDF</span>
+    bsdf = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeBsdfPrincipled'</span>)
+    bsdf.location = (<span class="keyword">0</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Buat Material Output</span>
+    output = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeOutputMaterial'</span>)
+    output.location = (<span class="keyword">300</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Hubungkan nodes</span>
+    links.<span class="function">new</span>(tex_coord.outputs[<span class="string">'UV'</span>], mapping.inputs[<span class="string">'Vector'</span>])
+    links.<span class="function">new</span>(mapping.outputs[<span class="string">'Vector'</span>], tex_image.inputs[<span class="string">'Vector'</span>])
+    links.<span class="function">new</span>(tex_image.outputs[<span class="string">'Color'</span>], bsdf.inputs[<span class="string">'Base Color'</span>])
+    links.<span class="function">new</span>(bsdf.outputs[<span class="string">'BSDF'</span>], output.inputs[<span class="string">'Surface'</span>])
+    
+    <span class="function">print</span>(<span class="string">f"Material '{mat_name}' dengan node setup berhasil dibuat!"</span>)
+    <span class="keyword">return</span> mat
+
+<span class="comment"># Contoh penggunaan</span>
+material = <span class="function">create_basic_node_setup</span>(<span class="string">"Advanced_Material"</span>)</code></pre>
+        </div>
+
+        <h2>Contoh Code: ColorRamp untuk Gradient</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">add_colorramp_gradient</span>(material):
+    <span class="string">"""
+    Menambahkan ColorRamp untuk membuat gradient effect
+    Berguna untuk masking atau color variation
+    """</span>
+    
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    
+    <span class="comment"># Cari Principled BSDF</span>
+    bsdf = <span class="keyword">None</span>
+    <span class="keyword">for</span> node <span class="keyword">in</span> nodes:
+        <span class="keyword">if</span> node.type == <span class="string">'BSDF_PRINCIPLED'</span>:
+            bsdf = node
+            <span class="keyword">break</span>
+    
+    <span class="keyword">if</span> <span class="keyword">not</span> bsdf:
+        <span class="function">print</span>(<span class="string">"Principled BSDF tidak ditemukan!"</span>)
+        <span class="keyword">return</span>
+    
+    <span class="comment"># Buat Texture Coordinate</span>
+    tex_coord = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexCoord'</span>)
+    tex_coord.location = (-<span class="keyword">600</span>, -<span class="keyword">300</span>)
+    
+    <span class="comment"># Buat Separate XYZ (untuk mendapatkan Z coordinate)</span>
+    separate = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeSeparateXYZ'</span>)
+    separate.location = (-<span class="keyword">400</span>, -<span class="keyword">300</span>)
+    
+    <span class="comment"># Buat ColorRamp</span>
+    colorramp = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeValToRGB'</span>)
+    colorramp.location = (-<span class="keyword">200</span>, -<span class="keyword">300</span>)
+    
+    <span class="comment"># Atur ColorRamp (gradient dari merah ke biru)</span>
+    colorramp.color_ramp.elements[<span class="keyword">0</span>].color = (<span class="keyword">1.0</span>, <span class="keyword">0.0</span>, <span class="keyword">0.0</span>, <span class="keyword">1.0</span>)  <span class="comment"># Red</span>
+    colorramp.color_ramp.elements[<span class="keyword">1</span>].color = (<span class="keyword">0.0</span>, <span class="keyword">0.0</span>, <span class="keyword">1.0</span>, <span class="keyword">1.0</span>)  <span class="comment"># Blue</span>
+    
+    <span class="comment"># Hubungkan</span>
+    links.<span class="function">new</span>(tex_coord.outputs[<span class="string">'Object'</span>], separate.inputs[<span class="string">'Vector'</span>])
+    links.<span class="function">new</span>(separate.outputs[<span class="string">'Z'</span>], colorramp.inputs[<span class="string">'Fac'</span>])
+    links.<span class="function">new</span>(colorramp.outputs[<span class="string">'Color'</span>], bsdf.inputs[<span class="string">'Base Color'</span>])
+    
+    <span class="function">print</span>(<span class="string">"ColorRamp gradient berhasil ditambahkan!"</span>)
+
+<span class="comment"># Contoh penggunaan</span>
+mat = bpy.data.materials.<span class="function">get</span>(<span class="string">"Material_Saya"</span>)
+<span class="function">add_colorramp_gradient</span>(mat)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Mix Multiple Textures</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">mix_two_textures</span>(mat_name, texture1_path, texture2_path, mix_factor=<span class="keyword">0.5</span>):
+    <span class="string">"""
+    Membuat material yang me-mix dua texture
+    Berguna untuk blending materials
+    """</span>
+    
+    mat = bpy.data.materials.<span class="function">new</span>(name=mat_name)
+    mat.use_nodes = <span class="keyword">True</span>
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.<span class="function">clear</span>()
+    
+    <span class="comment"># Texture 1</span>
+    tex1 = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexImage'</span>)
+    tex1.location = (-<span class="keyword">600</span>, <span class="keyword">300</span>)
+    tex1.image = bpy.data.images.<span class="function">load</span>(texture1_path)
+    
+    <span class="comment"># Texture 2</span>
+    tex2 = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexImage'</span>)
+    tex2.location = (-<span class="keyword">600</span>, <span class="keyword">0</span>)
+    tex2.image = bpy.data.images.<span class="function">load</span>(texture2_path)
+    
+    <span class="comment"># Mix RGB node</span>
+    mix = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeMixRGB'</span>)
+    mix.location = (-<span class="keyword">300</span>, <span class="keyword">150</span>)
+    mix.blend_type = <span class="string">'MIX'</span>  <span class="comment"># Bisa juga: 'ADD', 'MULTIPLY', 'OVERLAY', dll</span>
+    mix.inputs[<span class="string">'Fac'</span>].default_value = mix_factor
+    
+    <span class="comment"># Principled BSDF</span>
+    bsdf = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeBsdfPrincipled'</span>)
+    bsdf.location = (<span class="keyword">0</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Output</span>
+    output = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeOutputMaterial'</span>)
+    output.location = (<span class="keyword">300</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Hubungkan</span>
+    links.<span class="function">new</span>(tex1.outputs[<span class="string">'Color'</span>], mix.inputs[<span class="string">'Color1'</span>])
+    links.<span class="function">new</span>(tex2.outputs[<span class="string">'Color'</span>], mix.inputs[<span class="string">'Color2'</span>])
+    links.<span class="function">new</span>(mix.outputs[<span class="string">'Color'</span>], bsdf.inputs[<span class="string">'Base Color'</span>])
+    links.<span class="function">new</span>(bsdf.outputs[<span class="string">'BSDF'</span>], output.inputs[<span class="string">'Surface'</span>])
+    
+    <span class="function">print</span>(<span class="string">f"Mixed texture material '{mat_name}' berhasil dibuat!"</span>)
+    <span class="keyword">return</span> mat
+
+<span class="comment"># Contoh penggunaan</span>
+mixed = <span class="function">mix_two_textures</span>(
+    <span class="string">"Mixed_Material"</span>,
+    <span class="string">"C:/textures/wood.jpg"</span>,
+    <span class="string">"C:/textures/metal.jpg"</span>,
+    mix_factor=<span class="keyword">0.5</span>
+)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Glass Material</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">create_glass_material</span>(name=<span class="string">"Glass"</span>, color=(<span class="keyword">0.8</span>, <span class="keyword">0.9</span>, <span class="keyword">1.0</span>, <span class="keyword">1.0</span>), ior=<span class="keyword">1.45</span>):
+    <span class="string">"""
+    Membuat realistic glass material
+    IOR values: Air=1.0, Water=1.33, Glass=1.45, Diamond=2.42
+    """</span>
+    
+    mat = bpy.data.materials.<span class="function">new</span>(name=name)
+    mat.use_nodes = <span class="keyword">True</span>
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.<span class="function">clear</span>()
+    
+    <span class="comment"># Principled BSDF dengan glass settings</span>
+    bsdf = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeBsdfPrincipled'</span>)
+    bsdf.location = (<span class="keyword">0</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Set glass properties</span>
+    bsdf.inputs[<span class="string">'Base Color'</span>].default_value = color
+    bsdf.inputs[<span class="string">'Metallic'</span>].default_value = <span class="keyword">0.0</span>
+    bsdf.inputs[<span class="string">'Roughness'</span>].default_value = <span class="keyword">0.0</span>  <span class="comment"># Smooth glass</span>
+    bsdf.inputs[<span class="string">'IOR'</span>].default_value = ior
+    <span class="comment"># Note: Blender 4.x uses 'Transmission Weight' instead of 'Transmission'</span>
+    transmission_input = <span class="string">'Transmission Weight'</span> <span class="keyword">if</span> <span class="string">'Transmission Weight'</span> <span class="keyword">in</span> bsdf.inputs <span class="keyword">else</span> <span class="string">'Transmission'</span>
+    bsdf.inputs[transmission_input].default_value = <span class="keyword">1.0</span>  <span class="comment"># Fully transparent</span>
+    
+    <span class="comment"># Material Output</span>
+    output = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeOutputMaterial'</span>)
+    output.location = (<span class="keyword">300</span>, <span class="keyword">0</span>)
+    
+    links.<span class="function">new</span>(bsdf.outputs[<span class="string">'BSDF'</span>], output.inputs[<span class="string">'Surface'</span>])
+    
+    <span class="comment"># IMPORTANT: Enable blend mode untuk transparency</span>
+    mat.blend_method = <span class="string">'BLEND'</span>
+    <span class="comment"># Note: shadow_method removed in Blender 4.x</span>
+    <span class="keyword">if</span> <span class="function">hasattr</span>(mat, <span class="string">'shadow_method'</span>):
+        mat.shadow_method = <span class="string">'HASHED'</span>
+    <span class="keyword">else</span>:
+        mat.use_transparent_shadow = <span class="keyword">True</span>
+    
+    <span class="function">print</span>(<span class="string">f"Glass material '{name}' berhasil dibuat!"</span>)
+    <span class="keyword">return</span> mat
+
+<span class="comment"># Contoh penggunaan</span>
+glass = <span class="function">create_glass_material</span>(<span class="string">"Clear_Glass"</span>, color=(<span class="keyword">0.9</span>, <span class="keyword">0.9</span>, <span class="keyword">1.0</span>, <span class="keyword">1.0</span>), ior=<span class="keyword">1.45</span>)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Emission (Glowing) Material</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">create_emission_material</span>(name=<span class="string">"Emission"</span>, color=(<span class="keyword">1.0</span>, <span class="keyword">0.5</span>, <span class="keyword">0.0</span>, <span class="keyword">1.0</span>), strength=<span class="keyword">10.0</span>):
+    <span class="string">"""
+    Membuat emission material (glowing/light-emitting)
+    Berguna untuk neon signs, screens, lights
+    """</span>
+    
+    mat = bpy.data.materials.<span class="function">new</span>(name=name)
+    mat.use_nodes = <span class="keyword">True</span>
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.<span class="function">clear</span>()
+    
+    <span class="comment"># Emission shader</span>
+    emission = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeEmission'</span>)
+    emission.location = (<span class="keyword">0</span>, <span class="keyword">0</span>)
+    emission.inputs[<span class="string">'Color'</span>].default_value = color
+    emission.inputs[<span class="string">'Strength'</span>].default_value = strength
+    
+    <span class="comment"># Material Output</span>
+    output = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeOutputMaterial'</span>)
+    output.location = (<span class="keyword">300</span>, <span class="keyword">0</span>)
+    
+    links.<span class="function">new</span>(emission.outputs[<span class="string">'Emission'</span>], output.inputs[<span class="string">'Surface'</span>])
+    
+    <span class="function">print</span>(<span class="string">f"Emission material '{name}' berhasil dibuat!"</span>)
+    <span class="keyword">return</span> mat
+
+<span class="comment"># Contoh: Neon light</span>
+neon = <span class="function">create_emission_material</span>(<span class="string">"Neon_Blue"</span>, color=(<span class="keyword">0.0</span>, <span class="keyword">0.5</span>, <span class="keyword">1.0</span>, <span class="keyword">1.0</span>), strength=<span class="keyword">15.0</span>)</code></pre>
+        </div>
+
+        <div class="node-card">
+            <h3>💡 Tips Node Workflow:</h3>
+            <ul>
+                <li>Gunakan <strong>Ctrl + Shift + Click</strong> pada node untuk preview hasilnya</li>
+                <li><strong>Shift + D</strong> untuk duplicate nodes</li>
+                <li><strong>Ctrl + X</strong> untuk cut/disconnect dan move node</li>
+                <li><strong>Mute node</strong> dengan M untuk temporarily disable</li>
+                <li>Gunakan <strong>Frame</strong> (Ctrl + J) untuk organize nodes dalam grup</li>
+                <li>Buat <strong>Node Group</strong> (Ctrl + G) untuk reusable setups</li>
+            </ul>
+        </div>
+
+        <h2>Contoh Code: Node Group (Reusable)</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">create_node_group_uv_scale</span>(group_name=<span class="string">"UV_Scale"</span>):
+    <span class="string">"""
+    Membuat node group untuk UV scaling yang dapat digunakan kembali
+    """</span>
+    
+    <span class="comment"># Buat node group baru</span>
+    group = bpy.data.node_groups.<span class="function">new</span>(name=group_name, type=<span class="string">'ShaderNodeTree'</span>)
+    
+    <span class="comment"># Buat input dan output untuk group</span>
+    group_inputs = group.nodes.<span class="function">new</span>(<span class="string">'NodeGroupInput'</span>)
+    group_inputs.location = (-<span class="keyword">400</span>, <span class="keyword">0</span>)
+    
+    group_outputs = group.nodes.<span class="function">new</span>(<span class="string">'NodeGroupOutput'</span>)
+    group_outputs.location = (<span class="keyword">400</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Define inputs</span>
+    group.inputs.<span class="function">new</span>(<span class="string">'NodeSocketVector'</span>, <span class="string">'UV'</span>)
+    group.inputs.<span class="function">new</span>(<span class="string">'NodeSocketFloat'</span>, <span class="string">'Scale'</span>)
+    
+    <span class="comment"># Define outputs</span>
+    group.outputs.<span class="function">new</span>(<span class="string">'NodeSocketVector'</span>, <span class="string">'UV'</span>)
+    
+    <span class="comment"># Buat node di dalam group</span>
+    mapping = group.nodes.<span class="function">new</span>(<span class="string">'ShaderNodeMapping'</span>)
+    mapping.location = (<span class="keyword">0</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Hubungkan</span>
+    group.links.<span class="function">new</span>(group_inputs.outputs[<span class="string">'UV'</span>], mapping.inputs[<span class="string">'Vector'</span>])
+    group.links.<span class="function">new</span>(group_inputs.outputs[<span class="string">'Scale'</span>], mapping.inputs[<span class="string">'Scale'</span>])
+    group.links.<span class="function">new</span>(mapping.outputs[<span class="string">'Vector'</span>], group_outputs.inputs[<span class="string">'UV'</span>])
+    
+    <span class="function">print</span>(<span class="string">f"Node Group '{group_name}' berhasil dibuat!"</span>)
+    <span class="keyword">return</span> group
+
+<span class="keyword">def</span> <span class="function">use_node_group</span>(material, group_name):
+    <span class="string">"""Menggunakan node group dalam material"""</span>
+    
+    nodes = material.node_tree.nodes
+    
+    <span class="comment"># Tambahkan node group ke material</span>
+    group_node = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeGroup'</span>)
+    group_node.node_tree = bpy.data.node_groups[group_name]
+    group_node.location = (-<span class="keyword">400</span>, <span class="keyword">0</span>)
+    
+    <span class="function">print</span>(<span class="string">f"Node Group '{group_name}' ditambahkan ke material"</span>)
+    <span class="keyword">return</span> group_node
+
+<span class="comment"># Contoh penggunaan</span>
+<span class="function">create_node_group_uv_scale</span>(<span class="string">"UV_Scale"</span>)</code></pre>
+        </div>
+
+        <div class="navigation">
+            <a href="slide-03-uv-mapping.html" class="nav-btn">← Previous: UV Mapping</a>
+            <a href="slide-05-procedural-textures.html" class="nav-btn">Next: Procedural Textures →</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 3: UV Mapping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e6ba8 0%, #ff8c42 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px;
+        }
+        h1 {
+            color: #1e6ba8;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h2 {
+            color: #ff8c42;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1e6ba8;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #2a7fbd;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: #d4f1f9;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .info-box {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .tip-box {
+            background: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        .nav-btn {
+            background: #1e6ba8;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #ff8c42;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .keyword {
+            color: #c586c0;
+            font-weight: bold;
+        }
+        .string {
+            color: #ce9178;
+        }
+        .comment {
+            color: #6a9955;
+        }
+        .function {
+            color: #dcdcaa;
+        }
+        .uv-method {
+            background: #f5f5f5;
+            border: 2px solid #1e6ba8;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗺️ UV Mapping</h1>
+        <p style="text-align: center; font-size: 1.2em; color: #666; margin-bottom: 40px;">
+            Part 3: Memahami UV Coordinates dan Unwrapping
+        </p>
+
+        <h2>Apa itu UV Mapping?</h2>
+        <p>
+            <span class="highlight">UV Mapping</span> adalah proses "membuka" (unwrap) permukaan 3D menjadi 
+            2D layout agar texture image dapat diterapkan dengan benar pada objek 3D.
+        </p>
+
+        <div class="info-box">
+            <h3>🔑 Konsep Penting:</h3>
+            <ul>
+                <li><strong>U dan V</strong> adalah koordinat 2D (analog dengan X dan Y dalam 2D space)</li>
+                <li>Rentang nilai: 0.0 hingga 1.0 (0 = kiri/bawah, 1 = kanan/atas)</li>
+                <li>Setiap vertex pada mesh memiliki koordinat UV</li>
+                <li>UV Layout menentukan bagaimana texture "dibungkus" pada objek</li>
+                <li>Satu objek dapat memiliki multiple UV maps</li>
+            </ul>
+        </div>
+
+        <h2>Mengapa UV Mapping Penting?</h2>
+        <ul>
+            <li>Tanpa UV mapping yang benar, texture akan terdistorsi atau salah posisi</li>
+            <li>UV yang baik meminimalkan stretching dan distorsi</li>
+            <li>Mengontrol bagaimana detail texture diterapkan pada area tertentu</li>
+            <li>Memungkinkan texture painting langsung pada 3D model</li>
+        </ul>
+
+        <h2>Metode UV Unwrapping</h2>
+
+        <div class="uv-method">
+            <h3>1. Smart UV Project</h3>
+            <p>
+                Unwrap otomatis yang membagi mesh menjadi island-island berdasarkan sudut antar faces.
+            </p>
+            <ul>
+                <li><strong>Kelebihan:</strong> Cepat, minimal distorsi</li>
+                <li><strong>Kekurangan:</strong> Banyak seams, tidak seamless</li>
+                <li><strong>Cocok untuk:</strong> Quick preview, aset game kompleks</li>
+            </ul>
+        </div>
+
+        <div class="uv-method">
+            <h3>2. Unwrap (Standard)</h3>
+            <p>
+                Unwrap berdasarkan seams yang ditandai manual oleh user.
+            </p>
+            <ul>
+                <li><strong>Kelebihan:</strong> Kontrol penuh, hasil optimal</li>
+                <li><strong>Kekurangan:</strong> Memerlukan marking seams manual</li>
+                <li><strong>Cocok untuk:</strong> Character, organic models, hero assets</li>
+            </ul>
+        </div>
+
+        <div class="uv-method">
+            <h3>3. Cube Projection</h3>
+            <p>
+                Proyeksi dari 6 sisi kubus (seperti skybox).
+            </p>
+            <ul>
+                <li><strong>Cocok untuk:</strong> Objek berbentuk kotak, building</li>
+            </ul>
+        </div>
+
+        <div class="uv-method">
+            <h3>4. Cylinder / Sphere Projection</h3>
+            <p>
+                Proyeksi cylindrical atau spherical.
+            </p>
+            <ul>
+                <li><strong>Cocok untuk:</strong> Botol, planet, bola</li>
+            </ul>
+        </div>
+
+        <h2>Contoh Code BPY: Smart UV Project</h2>
+        <div class="code-block"><pre><code><span class="keyword">import</span> bpy
+<span class="keyword">import</span> bmesh
+
+<span class="keyword">def</span> <span class="function">smart_uv_project</span>(obj, angle_limit=<span class="keyword">66</span>, island_margin=<span class="keyword">0.02</span>):
+    <span class="string">"""
+    Melakukan Smart UV Project pada objek
+    
+    Parameters:
+    - obj: Blender object
+    - angle_limit: Sudut maksimum untuk menentukan island (degrees)
+    - island_margin: Jarak antar UV islands (0.0 - 1.0)
+    """</span>
+    
+    <span class="comment"># Pastikan objek adalah mesh</span>
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="function">print</span>(<span class="string">"Error: Objek bukan mesh!"</span>)
+        <span class="keyword">return</span>
+    
+    <span class="comment"># Set objek sebagai active</span>
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(<span class="keyword">True</span>)
+    
+    <span class="comment"># Masuk ke Edit Mode</span>
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'EDIT'</span>)
+    
+    <span class="comment"># Select all faces</span>
+    bpy.ops.mesh.<span class="function">select_all</span>(action=<span class="string">'SELECT'</span>)
+    
+    <span class="comment"># Jalankan Smart UV Project</span>
+    bpy.ops.uv.<span class="function">smart_project</span>(
+        angle_limit=angle_limit * (<span class="keyword">3.14159</span> / <span class="keyword">180</span>),  <span class="comment"># Convert ke radians</span>
+        island_margin=island_margin,
+        area_weight=<span class="keyword">0.0</span>,
+        correct_aspect=<span class="keyword">True</span>,
+        scale_to_bounds=<span class="keyword">False</span>
+    )
+    
+    <span class="comment"># Kembali ke Object Mode</span>
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'OBJECT'</span>)
+    
+    <span class="function">print</span>(<span class="string">f"Smart UV Project selesai untuk '{obj.name}'"</span>)
+
+<span class="comment"># Contoh penggunaan</span>
+obj = bpy.context.active_object
+<span class="function">smart_uv_project</span>(obj, angle_limit=<span class="keyword">66</span>, island_margin=<span class="keyword">0.02</span>)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Cube Projection</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">cube_projection</span>(obj, cube_size=<span class="keyword">1.0</span>):
+    <span class="string">"""Melakukan Cube Projection UV mapping"""</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(<span class="keyword">True</span>)
+    
+    <span class="comment"># Edit Mode</span>
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'EDIT'</span>)
+    bpy.ops.mesh.<span class="function">select_all</span>(action=<span class="string">'SELECT'</span>)
+    
+    <span class="comment"># Cube Projection</span>
+    bpy.ops.uv.<span class="function">cube_project</span>(
+        cube_size=cube_size,
+        correct_aspect=<span class="keyword">True</span>,
+        clip_to_bounds=<span class="keyword">False</span>,
+        scale_to_bounds=<span class="keyword">False</span>
+    )
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'OBJECT'</span>)
+    <span class="function">print</span>(<span class="string">f"Cube Projection selesai untuk '{obj.name}'"</span>)
+
+<span class="comment"># Contoh untuk objek berbentuk box</span>
+cube = bpy.data.objects[<span class="string">"Cube"</span>]
+<span class="function">cube_projection</span>(cube)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Manual Unwrap dengan Seams</h2>
+        <div class="code-block"><pre><code><span class="keyword">import</span> bpy
+<span class="keyword">import</span> bmesh
+
+<span class="keyword">def</span> <span class="function">mark_seams_by_angle</span>(obj, angle=<span class="keyword">30</span>):
+    <span class="string">"""
+    Menandai seams berdasarkan sudut antar faces
+    Berguna untuk hard edges
+    """</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(<span class="keyword">True</span>)
+    
+    <span class="comment"># Edit Mode</span>
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'EDIT'</span>)
+    bpy.ops.mesh.<span class="function">select_all</span>(action=<span class="string">'SELECT'</span>)
+    
+    <span class="comment"># Mark seams berdasarkan sudut</span>
+    bpy.ops.uv.<span class="function">seams_from_islands</span>()
+    
+    <span class="comment"># Atau gunakan edge angle</span>
+    bpy.ops.mesh.<span class="function">edges_select_sharp</span>(sharpness=angle * (<span class="keyword">3.14159</span> / <span class="keyword">180</span>))
+    bpy.ops.uv.<span class="function">mark_seam</span>(clear=<span class="keyword">False</span>)
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'OBJECT'</span>)
+    <span class="function">print</span>(<span class="string">"Seams berhasil ditandai!"</span>)
+
+<span class="keyword">def</span> <span class="function">unwrap_with_seams</span>(obj):
+    <span class="string">"""Unwrap berdasarkan seams yang sudah ditandai"""</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(<span class="keyword">True</span>)
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'EDIT'</span>)
+    bpy.ops.mesh.<span class="function">select_all</span>(action=<span class="string">'SELECT'</span>)
+    
+    <span class="comment"># Unwrap</span>
+    bpy.ops.uv.<span class="function">unwrap</span>(
+        method=<span class="string">'ANGLE_BASED'</span>,  <span class="comment"># atau 'CONFORMAL'</span>
+        margin=<span class="keyword">0.001</span>
+    )
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'OBJECT'</span>)
+    <span class="function">print</span>(<span class="string">"Unwrap selesai!"</span>)
+
+<span class="comment"># Workflow lengkap</span>
+obj = bpy.context.active_object
+<span class="function">mark_seams_by_angle</span>(obj, angle=<span class="keyword">30</span>)
+<span class="function">unwrap_with_seams</span>(obj)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Pack UV Islands</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">pack_uv_islands</span>(obj, margin=<span class="keyword">0.02</span>, rotate=<span class="keyword">True</span>):
+    <span class="string">"""
+    Mengatur ulang UV islands agar efisien menggunakan texture space
+    
+    Parameters:
+    - margin: Jarak antar islands
+    - rotate: Izinkan rotasi untuk packing lebih efisien
+    """</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(<span class="keyword">True</span>)
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'EDIT'</span>)
+    bpy.ops.mesh.<span class="function">select_all</span>(action=<span class="string">'SELECT'</span>)
+    
+    <span class="comment"># Pack islands</span>
+    bpy.ops.uv.<span class="function">pack_islands</span>(
+        margin=margin,
+        rotate=rotate
+    )
+    
+    bpy.ops.object.<span class="function">mode_set</span>(mode=<span class="string">'OBJECT'</span>)
+    <span class="function">print</span>(<span class="string">"UV islands berhasil di-pack!"</span>)
+
+obj = bpy.context.active_object
+<span class="function">pack_uv_islands</span>(obj, margin=<span class="keyword">0.02</span>, rotate=<span class="keyword">True</span>)</code></pre>
+        </div>
+
+        <h2>Contoh Code: Mengakses UV Coordinates</h2>
+        <div class="code-block"><pre><code><span class="keyword">import</span> bpy
+<span class="keyword">import</span> bmesh
+
+<span class="keyword">def</span> <span class="function">print_uv_coordinates</span>(obj):
+    <span class="string">"""Mencetak koordinat UV dari objek"""</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    mesh = obj.data
+    
+    <span class="comment"># Cek apakah ada UV layer</span>
+    <span class="keyword">if</span> <span class="keyword">not</span> mesh.uv_layers:
+        <span class="function">print</span>(<span class="string">"Objek tidak memiliki UV map!"</span>)
+        <span class="keyword">return</span>
+    
+    <span class="comment"># Dapatkan active UV layer</span>
+    uv_layer = mesh.uv_layers.active.data
+    
+    <span class="function">print</span>(<span class="string">f"UV Coordinates untuk '{obj.name}':"</span>)
+    <span class="function">print</span>(<span class="string">f"Total UV points: {len(uv_layer)}"</span>)
+    
+    <span class="comment"># Print beberapa koordinat pertama</span>
+    <span class="keyword">for</span> i, uv <span class="keyword">in</span> <span class="function">enumerate</span>(uv_layer[:<span class="keyword">10</span>]):
+        <span class="function">print</span>(<span class="string">f"  UV[{i}]: U={uv.uv.x:.4f}, V={uv.uv.y:.4f}"</span>)
+
+<span class="keyword">def</span> <span class="function">modify_uv_coordinates</span>(obj, scale=<span class="keyword">2.0</span>, offset=(<span class="keyword">0</span>, <span class="keyword">0</span>)):
+    <span class="string">"""
+    Memodifikasi koordinat UV (scale dan offset)
+    Berguna untuk tiling texture
+    """</span>
+    
+    <span class="keyword">if</span> obj.type != <span class="string">'MESH'</span>:
+        <span class="keyword">return</span>
+    
+    mesh = obj.data
+    uv_layer = mesh.uv_layers.active.data
+    
+    <span class="keyword">for</span> uv <span class="keyword">in</span> uv_layer:
+        <span class="comment"># Scale</span>
+        uv.uv.x *= scale
+        uv.uv.y *= scale
+        
+        <span class="comment"># Offset</span>
+        uv.uv.x += offset[<span class="keyword">0</span>]
+        uv.uv.y += offset[<span class="keyword">1</span>]
+    
+    <span class="function">print</span>(<span class="string">f"UV coordinates modified: scale={scale}, offset={offset}"</span>)
+
+<span class="comment"># Contoh penggunaan</span>
+obj = bpy.context.active_object
+<span class="function">print_uv_coordinates</span>(obj)
+<span class="function">modify_uv_coordinates</span>(obj, scale=<span class="keyword">2.0</span>, offset=(<span class="keyword">0.0</span>, <span class="keyword">0.0</span>))</code></pre>
+        </div>
+
+        <div class="tip-box">
+            <h3>💡 Tips UV Mapping:</h3>
+            <ul>
+                <li><strong>Minimize Seams:</strong> Letakkan seams di area yang tidak terlihat</li>
+                <li><strong>Avoid Stretching:</strong> Cek distorsi dengan Stretch overlay di UV Editor</li>
+                <li><strong>Use Texture Atlas:</strong> Pack multiple objects dalam satu UV space untuk efisiensi</li>
+                <li><strong>Consistent Scale:</strong> Pastikan UV scale konsisten untuk texture density yang sama</li>
+                <li><strong>UV Checker:</strong> Gunakan checkerboard pattern untuk memvalidasi UV mapping</li>
+            </ul>
+        </div>
+
+        <h2>Contoh Code: Create UV Checker Material</h2>
+        <div class="code-block"><pre><code><span class="keyword">def</span> <span class="function">create_uv_checker_material</span>(name=<span class="string">"UV_Checker"</span>):
+    <span class="string">"""
+    Membuat material dengan checker pattern untuk validasi UV
+    Berguna untuk melihat distorsi dan stretching
+    """</span>
+    
+    mat = bpy.data.materials.<span class="function">new</span>(name=name)
+    mat.use_nodes = <span class="keyword">True</span>
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.<span class="function">clear</span>()
+    
+    <span class="comment"># Buat nodes</span>
+    tex_coord = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexCoord'</span>)
+    tex_coord.location = (-<span class="keyword">600</span>, <span class="keyword">0</span>)
+    
+    checker = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeTexChecker'</span>)
+    checker.location = (-<span class="keyword">400</span>, <span class="keyword">0</span>)
+    checker.inputs[<span class="string">'Scale'</span>].default_value = <span class="keyword">8.0</span>  <span class="comment"># Jumlah tiles</span>
+    
+    bsdf = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeBsdfPrincipled'</span>)
+    bsdf.location = (-<span class="keyword">100</span>, <span class="keyword">0</span>)
+    
+    output = nodes.<span class="function">new</span>(<span class="string">'ShaderNodeOutputMaterial'</span>)
+    output.location = (<span class="keyword">200</span>, <span class="keyword">0</span>)
+    
+    <span class="comment"># Hubungkan nodes</span>
+    links.<span class="function">new</span>(tex_coord.outputs[<span class="string">'UV'</span>], checker.inputs[<span class="string">'Vector'</span>])
+    links.<span class="function">new</span>(checker.outputs[<span class="string">'Color'</span>], bsdf.inputs[<span class="string">'Base Color'</span>])
+    links.<span class="function">new</span>(bsdf.outputs[<span class="string">'BSDF'</span>], output.inputs[<span class="string">'Surface'</span>])
+    
+    <span class="function">print</span>(<span class="string">"UV Checker material berhasil dibuat!"</span>)
+    <span class="keyword">return</span> mat
+
+<span class="comment"># Buat dan assign ke objek aktif</span>
+checker_mat = <span class="function">create_uv_checker_material</span>()
+obj = bpy.context.active_object
+<span class="keyword">if</span> obj <span class="keyword">and</span> obj.type == <span class="string">'MESH'</span>:
+    <span class="keyword">if</span> obj.data.materials:
+        obj.data.materials[<span class="keyword">0</span>] = checker_mat
+    <span class="keyword">else</span>:
+        obj.data.materials.<span class="function">append</span>(checker_mat)
+    <span class="function">print</span>(<span class="string">f"Checker material assigned ke '{obj.name}'"</span>)</code></pre>
+        </div>
+
+        <div class="navigation">
+            <a href="slide-02-texture-types.html" class="nav-btn">← Previous: Texture Types</a>
+            <a href="slide-04-shader-editor.html" class="nav-btn">Next: Shader Editor →</a>
+        </div>
+    </div>
+</body>
+</html>

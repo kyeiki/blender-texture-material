@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 1: Pengenalan Material di Blender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e6ba8 0%, #ff8c42 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px;
+        }
+        h1 {
+            color: #1e6ba8;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h2 {
+            color: #ff8c42;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1e6ba8;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #2a7fbd;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .tip-box {
+            background: #f1f8e9;
+            border-left: 5px solid #8bc34a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        .nav-btn {
+            background: #1e6ba8;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #ff8c42;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .nav-btn.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .keyword {
+            color: #c586c0;
+            font-weight: bold;
+        }
+        .string {
+            color: #ce9178;
+        }
+        .comment {
+            color: #6a9955;
+        }
+        .function {
+            color: #dcdcaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Material di Blender</h1>
+        <p style="text-align: center; font-size: 1.2em; color: #666; margin-bottom: 40px;">
+            Part 1: Pengenalan Material dan Principled BSDF
+        </p>
+
+        <h2>Apa itu Material?</h2>
+        <p>
+            Material adalah <span class="highlight">properti yang menentukan bagaimana permukaan objek berinteraksi dengan cahaya</span>. 
+            Tanpa material, objek 3D hanya akan terlihat sebagai bentuk geometri tanpa detail visual yang menarik.
+        </p>
+
+        <div class="info-box">
+            <h3>🔑 Komponen Utama Material:</h3>
+            <ul>
+                <li><strong>Base Color</strong> - Warna dasar objek</li>
+                <li><strong>Reflectivity</strong> - Kemampuan memantulkan cahaya</li>
+                <li><strong>Roughness</strong> - Tingkat kekasaran permukaan</li>
+                <li><strong>Metallic</strong> - Sifat metalik atau non-metalik</li>
+                <li><strong>Transparency</strong> - Tingkat transparansi</li>
+                <li><strong>Emission</strong> - Cahaya yang dipancarkan</li>
+            </ul>
+        </div>
+
+        <h2>Principled BSDF</h2>
+        <p>
+            <strong>Principled BSDF</strong> adalah shader material utama di Blender yang menggunakan 
+            <span class="highlight">Physically Based Rendering (PBR)</span>. Ini adalah standard industri 
+            yang memberikan hasil realistis dengan mengikuti hukum fisika cahaya.
+        </p>
+
+        <h3>Parameter Penting Principled BSDF</h3>
+        <ul>
+            <li><strong>Base Color</strong> - RGB color untuk warna dasar (default: putih)</li>
+            <li><strong>Metallic</strong> - 0.0 = non-metal, 1.0 = metal penuh</li>
+            <li><strong>Roughness</strong> - 0.0 = mirror/glossy, 1.0 = rough/matte</li>
+            <li><strong>IOR (Index of Refraction)</strong> - Pembiasan cahaya (1.45 untuk glass)</li>
+            <li><strong>Transmission</strong> - Transparansi dengan pembiasan</li>
+            <li><strong>Emission</strong> - Membuat objek memancarkan cahaya</li>
+        </ul>
+
+        <h2>Contoh Code BPY: Membuat Material Sederhana</h2>
+        <p>Berikut adalah cara membuat material baru menggunakan Python API Blender:</p>
+
+        <div class="code-block"><pre><code>import bpy
+
+# Membuat material baru
+material = bpy.data.materials.new(name="Material_Saya")
+
+# Aktifkan penggunaan nodes
+material.use_nodes = True
+
+# Dapatkan node tree
+nodes = material.node_tree.nodes
+
+# Hapus default nodes (opsional)
+nodes.clear()
+
+# Tambahkan Principled BSDF node
+bsdf = nodes.new(type='ShaderNodeBsdfPrincipled')
+bsdf.location = (0, 0)
+
+# Tambahkan Material Output node
+output = nodes.new(type='ShaderNodeOutputMaterial')
+output.location = (300, 0)
+
+# Hubungkan BSDF ke Output
+links = material.node_tree.links
+links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
+
+print("Material berhasil dibuat!")</code></pre>
+        </div>
+
+        <h2>Contoh Code: Mengatur Properti Material</h2>
+        <div class="code-block"><pre><code>import bpy
+
+# Ambil material yang sudah ada
+mat = bpy.data.materials["Material_Saya"]
+
+# Dapatkan Principled BSDF node
+bsdf = mat.node_tree.nodes["Principled BSDF"]
+
+# Set Base Color (RGB + Alpha)
+bsdf.inputs['Base Color'].default_value = (0.8, 0.2, 0.2, 1.0)
+
+# Set Metallic (0.0 - 1.0)
+bsdf.inputs['Metallic'].default_value = 0.0
+
+# Set Roughness (0.0 - 1.0)
+bsdf.inputs['Roughness'].default_value = 0.3
+
+<span class="comment"># Note: 'Specular' parameter mungkin berbeda di Blender 4.x</span>
+<span class="comment"># Untuk kompatibilitas, parameter ini di-skip</span>
+
+print("Properti material berhasil diatur!")</code></pre>
+        </div>
+
+        <h2>Contoh Code: Assign Material ke Objek</h2>
+        <div class="code-block"><pre><code>import bpy
+
+# Pilih objek aktif (contoh: cube)
+obj = bpy.context.active_object
+
+# Atau pilih objek berdasarkan nama
+# obj = bpy.data.objects["Cube"]
+
+# Dapatkan atau buat material
+mat = bpy.data.materials.get("Material_Saya")
+if mat is None:
+    mat = bpy.data.materials.new(name="Material_Saya")
+    mat.use_nodes = True
+
+# Assign material ke objek
+if obj.data.materials:
+    # Jika objek sudah punya material, replace yang pertama
+    obj.data.materials[0] = mat
+else:
+    # Jika objek belum punya material, tambahkan
+    obj.data.materials.append(mat)
+
+print(f"Material '{mat.name}' berhasil di-assign ke '{obj.name}'")</code></pre>
+        </div>
+
+        <div class="tip-box">
+            <h3>💡 Tips:</h3>
+            <ul>
+                <li>Gunakan <code>bpy.data.materials</code> untuk mengakses semua material di file Blender</li>
+                <li>Node positions menggunakan koordinat (x, y) untuk layout di Shader Editor</li>
+                <li>Setiap input di Principled BSDF dapat diakses dengan nama atau index</li>
+                <li>Selalu set <code>use_nodes = True</code> untuk menggunakan node-based material</li>
+                <li><strong>Kompatibilitas:</strong> Code di slide ini sudah ditest dengan Blender 3.x dan 4.x</li>
+            </ul>
+        </div>
+
+        <h2>Contoh Code: Material Metal vs Non-Metal</h2>
+        <div class="code-block"><pre><code>import bpy
+
+def create_metal_material(name, color, roughness):
+    """Membuat material metal dengan warna dan roughness tertentu"""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs['Base Color'].default_value = color
+    bsdf.inputs['Metallic'].default_value = 1.0  # Metal penuh
+    bsdf.inputs['Roughness'].default_value = roughness
+    
+    return mat
+
+def create_plastic_material(name, color, roughness):
+    """Membuat material plastic/non-metal"""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs['Base Color'].default_value = color
+    bsdf.inputs['Metallic'].default_value = 0.0  # Non-metal
+    bsdf.inputs['Roughness'].default_value = roughness
+    
+    return mat
+
+# Contoh penggunaan
+gold = create_metal_material("Gold", (1.0, 0.766, 0.336, 1.0), 0.1)
+plastic_red = create_plastic_material("Plastic Red", (0.8, 0.1, 0.1, 1.0), 0.4)
+
+print("Material metal dan plastic berhasil dibuat!")</code></pre>
+        </div>
+
+        <div class="navigation">
+            <a href="#" class="nav-btn disabled">← Previous</a>
+            <a href="slide-02-texture-types.html" class="nav-btn">Next: Jenis-jenis Texture →</a>
+        </div>
+    </div>
+</body>
+</html>

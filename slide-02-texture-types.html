@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 2: Jenis-jenis Texture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e6ba8 0%, #ff8c42 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px;
+        }
+        h1 {
+            color: #1e6ba8;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h2 {
+            color: #ff8c42;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1e6ba8;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #2a7fbd;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: #ffe6f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .info-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .warning-box {
+            background: #ffe6e6;
+            border-left: 5px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .texture-card {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        .nav-btn {
+            background: #1e6ba8;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #ff8c42;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .keyword {
+            color: #c586c0;
+            font-weight: bold;
+        }
+        .string {
+            color: #ce9178;
+        }
+        .comment {
+            color: #6a9955;
+        }
+        .function {
+            color: #dcdcaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Jenis-jenis Texture</h1>
+        <p style="text-align: center; font-size: 1.2em; color: #666; margin-bottom: 40px;">
+            Part 2: Memahami Berbagai Texture Maps dalam PBR Workflow
+        </p>
+
+        <h2>Pengenalan Texture</h2>
+        <p>
+            <span class="highlight">Texture</span> adalah gambar 2D yang diterapkan pada permukaan 3D untuk menambahkan 
+            detail visual tanpa menambah kompleksitas geometri. Dalam workflow PBR (Physically Based Rendering), 
+            kita menggunakan berbagai jenis texture maps untuk menciptakan material yang realistis.
+        </p>
+
+        <div class="texture-card">
+            <h3>1. 🎨 Base Color / Diffuse / Albedo Map</h3>
+            <p>
+                <strong>Fungsi:</strong> Menentukan warna dasar objek tanpa informasi pencahayaan atau bayangan.
+            </p>
+            <ul>
+                <li><strong>Format:</strong> JPG, PNG (RGB)</li>
+                <li><strong>Color Space:</strong> sRGB</li>
+                <li><strong>Karakteristik:</strong> Flat color, tidak ada shading atau highlights</li>
+            </ul>
+            
+            <h4>Contoh Code BPY:</h4>
+            <div class="code-block"><pre><code>import bpy
+import os
+
+def add_base_color_texture(material, image_path):
+    """Menambahkan Base Color texture ke material"""
+    
+    # Pastikan material menggunakan nodes
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    
+    # Dapatkan Principled BSDF
+    bsdf = nodes.get("Principled BSDF")
+    
+    # Buat Image Texture node
+    tex_image = nodes.new('ShaderNodeTexImage')
+    tex_image.location = (-400, 300)
+    
+    # Load image
+    tex_image.image = bpy.data.images.load(image_path)
+    
+    # Set color space ke sRGB
+    tex_image.image.colorspace_settings.name = 'sRGB'
+    
+    # Hubungkan ke Base Color input
+    links.new(tex_image.outputs['Color'], bsdf.inputs['Base Color'])
+    
+    print(f"Base Color texture loaded: {os.path.basename(image_path)}")
+
+# Contoh penggunaan
+mat = bpy.data.materials.get("Material_Saya")
+add_base_color_texture(mat, "C:/textures/wood_color.jpg")</code></pre>
+            </div>
+        </div>
+
+        <div class="texture-card">
+            <h3>2. 🗺️ Normal Map</h3>
+            <p>
+                <strong>Fungsi:</strong> Mensimulasikan detail permukaan (bumps, dents) tanpa mengubah geometri aktual.
+            </p>
+            <ul>
+                <li><strong>Format:</strong> PNG (RGB)</li>
+                <li><strong>Color Space:</strong> Non-Color</li>
+                <li><strong>Warna:</strong> Biasanya kebiruan/ungu (menyimpan arah normal dalam RGB)</li>
+            </ul>
+            
+            <h4>Contoh Code BPY:</h4>
+            <div class="code-block"><pre><code>def add_normal_map(material, image_path):
+    """Menambahkan Normal Map ke material"""
+    
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    
+    bsdf = nodes.get("Principled BSDF")
+    
+    # Buat Image Texture node untuk normal map
+    tex_normal = nodes.new('ShaderNodeTexImage')
+    tex_normal.location = (-700, 0)
+    tex_normal.image = bpy.data.images.load(image_path)
+    
+    # PENTING: Set color space ke Non-Color!
+    tex_normal.image.colorspace_settings.name = 'Non-Color'
+    
+    # Buat Normal Map node (converter)
+    normal_map = nodes.new('ShaderNodeNormalMap')
+    normal_map.location = (-400, 0)
+    
+    # Hubungkan: Image Texture -> Normal Map -> BSDF
+    links.new(tex_normal.outputs['Color'], normal_map.inputs['Color'])
+    links.new(normal_map.outputs['Normal'], bsdf.inputs['Normal'])
+    
+    # Optional: Atur strength (default 1.0)
+    normal_map.inputs['Strength'].default_value = 1.0
+    
+    print("Normal map berhasil ditambahkan!")
+
+# Contoh penggunaan
+mat = bpy.data.materials.get("Material_Saya")
+add_normal_map(mat, "C:/textures/wood_normal.png")</code></pre>
+            </div>
+        </div>
+
+        <div class="texture-card">
+            <h3>3. ⚫ Roughness Map</h3>
+            <p>
+                <strong>Fungsi:</strong> Mengontrol seberapa kasar atau halus permukaan (glossiness).
+            </p>
+            <ul>
+                <li><strong>Format:</strong> JPG, PNG (Grayscale)</li>
+                <li><strong>Color Space:</strong> Non-Color</li>
+                <li><strong>Nilai:</strong> Hitam = Smooth/Glossy, Putih = Rough/Matte</li>
+            </ul>
+            
+            <h4>Contoh Code BPY:</h4>
+            <div class="code-block"><pre><code>def add_roughness_map(material, image_path):
+    """Menambahkan Roughness Map ke material"""
+    
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    
+    bsdf = nodes.get("Principled BSDF")
+    
+    # Buat Image Texture node
+    tex_rough = nodes.new('ShaderNodeTexImage')
+    tex_rough.location = (-400, -300)
+    tex_rough.image = bpy.data.images.load(image_path)
+    
+    # Set color space ke Non-Color (data map)
+    tex_rough.image.colorspace_settings.name = 'Non-Color'
+    
+    # Hubungkan ke Roughness input (gunakan channel Color)
+    links.new(tex_rough.outputs['Color'], bsdf.inputs['Roughness'])
+    
+    print("Roughness map berhasil ditambahkan!")
+
+mat = bpy.data.materials.get("Material_Saya")
+add_roughness_map(mat, "C:/textures/wood_roughness.jpg")</code></pre>
+            </div>
+        </div>
+
+        <div class="texture-card">
+            <h3>4. ⚙️ Metallic Map</h3>
+            <p>
+                <strong>Fungsi:</strong> Menentukan area mana yang bersifat metalik.
+            </p>
+            <ul>
+                <li><strong>Format:</strong> JPG, PNG (Grayscale)</li>
+                <li><strong>Color Space:</strong> Non-Color</li>
+                <li><strong>Nilai:</strong> Hitam = Non-Metal, Putih = Metal</li>
+            </ul>
+            
+            <h4>Contoh Code BPY:</h4>
+            <div class="code-block"><pre><code>def add_metallic_map(material, image_path):
+    """Menambahkan Metallic Map ke material"""
+    
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    
+    bsdf = nodes.get("Principled BSDF")
+    
+    tex_metal = nodes.new('ShaderNodeTexImage')
+    tex_metal.location = (-400, -600)
+    tex_metal.image = bpy.data.images.load(image_path)
+    tex_metal.image.colorspace_settings.name = 'Non-Color'
+    
+    links.new(tex_metal.outputs['Color'], bsdf.inputs['Metallic'])
+    
+    print("Metallic map berhasil ditambahkan!")</code></pre>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ Penting tentang Color Space!</h3>
+            <ul>
+                <li><strong>sRGB:</strong> Untuk Base Color, Emission (color maps)</li>
+                <li><strong>Non-Color:</strong> Untuk Normal, Roughness, Metallic, Height, AO (data maps)</li>
+                <li>Menggunakan color space yang salah akan menghasilkan tampilan yang tidak benar!</li>
+            </ul>
+        </div>
+
+        <h2>Contoh Code: Setup PBR Material Lengkap</h2>
+        <div class="code-block"><pre><code>import bpy
+
+def create_pbr_material(name, textures_dict):
+    """
+    Membuat PBR material lengkap dengan multiple texture maps
+    
+    textures_dict format:
+    {
+        'base_color': 'path/to/color.jpg',
+        'normal': 'path/to/normal.png',
+        'roughness': 'path/to/roughness.jpg',
+        'metallic': 'path/to/metallic.jpg'
+    }
+    """
+    
+    # Buat material baru
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    
+    # Clear default nodes
+    nodes.clear()
+    
+    # Buat Principled BSDF dan Material Output
+    bsdf = nodes.new('ShaderNodeBsdfPrincipled')
+    bsdf.location = (0, 0)
+    
+    output = nodes.new('ShaderNodeOutputMaterial')
+    output.location = (400, 0)
+    
+    links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
+    
+    y_offset = 400
+    
+    # Base Color
+    if 'base_color' in textures_dict:
+        tex = nodes.new('ShaderNodeTexImage')
+        tex.location = (-400, y_offset)
+        tex.image = bpy.data.images.load(textures_dict['base_color'])
+        tex.image.colorspace_settings.name = 'sRGB'
+        links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+        y_offset -= 300
+    
+    # Normal Map
+    if 'normal' in textures_dict:
+        tex = nodes.new('ShaderNodeTexImage')
+        tex.location = (-700, y_offset)
+        tex.image = bpy.data.images.load(textures_dict['normal'])
+        tex.image.colorspace_settings.name = 'Non-Color'
+        
+        normal_map = nodes.new('ShaderNodeNormalMap')
+        normal_map.location = (-400, y_offset)
+        
+        links.new(tex.outputs['Color'], normal_map.inputs['Color'])
+        links.new(normal_map.outputs['Normal'], bsdf.inputs['Normal'])
+        y_offset -= 300
+    
+    # Roughness
+    if 'roughness' in textures_dict:
+        tex = nodes.new('ShaderNodeTexImage')
+        tex.location = (-400, y_offset)
+        tex.image = bpy.data.images.load(textures_dict['roughness'])
+        tex.image.colorspace_settings.name = 'Non-Color'
+        links.new(tex.outputs['Color'], bsdf.inputs['Roughness'])
+        y_offset -= 300
+    
+    # Metallic
+    if 'metallic' in textures_dict:
+        tex = nodes.new('ShaderNodeTexImage')
+        tex.location = (-400, y_offset)
+        tex.image = bpy.data.images.load(textures_dict['metallic'])
+        tex.image.colorspace_settings.name = 'Non-Color'
+        links.new(tex.outputs['Color'], bsdf.inputs['Metallic'])
+    
+    print(f"PBR Material '{name}' berhasil dibuat!")
+    return mat
+
+# Contoh penggunaan
+textures = {
+    'base_color': 'C:/textures/wood_color.jpg',
+    'normal': 'C:/textures/wood_normal.png',
+    'roughness': 'C:/textures/wood_roughness.jpg',
+}
+
+wood_mat = create_pbr_material("Wood_PBR", textures)</code></pre>
+        </div>
+
+        <div class="navigation">
+            <a href="slide-01-intro-material.html" class="nav-btn">← Previous: Material</a>
+            <a href="slide-03-uv-mapping.html" class="nav-btn">Next: UV Mapping →</a>
+        </div>
+    </div>
+</body>
+</html>

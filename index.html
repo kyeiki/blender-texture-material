@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blender Material & Texture Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e6ba8 0%, #ff8c42 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px;
+        }
+        h1 {
+            color: #1e6ba8;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h2 {
+            color: #ff8c42;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1e6ba8;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #2a7fbd;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .content-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            color: #1e6ba8;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .card-number {
+            background: #ff8c42;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .card-description {
+            margin-bottom: 20px;
+        }
+        .card-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #1e6ba8;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+        .btn:hover {
+            background: #ff8c42;
+            transform: translateY(-2px);
+        }
+        .btn-demo {
+            background: #28a745;
+        }
+        .btn-demo:hover {
+            background: #218838;
+        }
+        .btn-icon {
+            margin-right: 5px;
+        }
+        .intro {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Blender Material & Texture Tutorial</h1>
+        <p class="intro">
+            Tutorial lengkap tentang material dan texture di Blender. Setiap bagian terdiri dari slide HTML untuk pembelajaran teori dan file Python demo yang dapat langsung dijalankan di Blender untuk praktik.
+        </p>
+
+        <h2>📚 Daftar Materi</h2>
+        <div class="content-grid">
+            <!-- Part 1 -->
+            <div class="content-card">
+                <div class="card-title">
+                    <div class="card-number">1</div>
+                    Material Introduction
+                </div>
+                <div class="card-description">
+                    <p>Pengenalan dasar tentang material di Blender, termasuk:</p>
+                    <ul>
+                        <li>Apa itu material dan texture</li>
+                        <li>Principled BSDF shader</li>
+                        <li>Properti material dasar (color, metallic, roughness)</li>
+                        <li>Membuat dan mengassign material ke objek</li>
+                    </ul>
+                </div>
+                <div class="card-links">
+                    <a href="slide-01-intro-material.html" class="btn">
+                        <span class="btn-icon">📄</span>Slide HTML
+                    </a>
+                    <a href="slide-01-material-demo.py" class="btn btn-demo">
+                        <span class="btn-icon">🐍</span>Python Demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Part 2 -->
+            <div class="content-card">
+                <div class="card-title">
+                    <div class="card-number">2</div>
+                    Texture Types
+                </div>
+                <div class="card-description">
+                    <p>Jenis-jenis texture dan cara penggunaannya:</p>
+                    <ul>
+                        <li>Base Color (Albedo/Diffuse)</li>
+                        <li>Normal Maps untuk detail surface</li>
+                        <li>Roughness Maps</li>
+                        <li>Metallic Maps</li>
+                        <li>PBR workflow lengkap</li>
+                    </ul>
+                </div>
+                <div class="card-links">
+                    <a href="slide-02-texture-types.html" class="btn">
+                        <span class="btn-icon">📄</span>Slide HTML
+                    </a>
+                    <a href="slide-02-texture-demo.py" class="btn btn-demo">
+                        <span class="btn-icon">🐍</span>Python Demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Part 3 -->
+            <div class="content-card">
+                <div class="card-title">
+                    <div class="card-number">3</div>
+                    UV Mapping
+                </div>
+                <div class="card-description">
+                    <p>Teknik UV mapping untuk menerapkan texture:</p>
+                    <ul>
+                        <li>Smart UV Project</li>
+                        <li>Cube Projection</li>
+                        <li>Unwrap dengan seams</li>
+                        <li>Pack UV Islands</li>
+                        <li>UV Checker material untuk validasi</li>
+                    </ul>
+                </div>
+                <div class="card-links">
+                    <a href="slide-03-uv-mapping.html" class="btn">
+                        <span class="btn-icon">📄</span>Slide HTML
+                    </a>
+                    <a href="slide-03-uv-mapping-demo.py" class="btn btn-demo">
+                        <span class="btn-icon">🐍</span>Python Demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Part 4 -->
+            <div class="content-card">
+                <div class="card-title">
+                    <div class="card-number">4</div>
+                    Shader Editor
+                </div>
+                <div class="card-description">
+                    <p>Node-based material creation:</p>
+                    <ul>
+                        <li>Node system dasar</li>
+                        <li>ColorRamp untuk gradient</li>
+                        <li>Mix textures</li>
+                        <li>Special materials (glass, emission)</li>
+                        <li>Node Groups untuk reusable setups</li>
+                    </ul>
+                </div>
+                <div class="card-links">
+                    <a href="slide-04-shader-editor.html" class="btn">
+                        <span class="btn-icon">📄</span>Slide HTML
+                    </a>
+                    <a href="slide-04-shader-demo.py" class="btn btn-demo">
+                        <span class="btn-icon">🐍</span>Python Demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Part 5 -->
+            <div class="content-card">
+                <div class="card-title">
+                    <div class="card-number">5</div>
+                    Procedural Textures
+                </div>
+                <div class="card-description">
+                    <p>Membuat texture tanpa file image:</p>
+                    <ul>
+                        <li>Noise texture untuk dirt/scratches</li>
+                        <li>Voronoi untuk stone/cracks</li>
+                        <li>Wave texture untuk wood grain</li>
+                        <li>Musgrave untuk terrain/rock</li>
+                        <li>Combine procedural textures</li>
+                    </ul>
+                </div>
+                <div class="card-links">
+                    <a href="slide-05-procedural-textures.html" class="btn">
+                        <span class="btn-icon">📄</span>Slide HTML
+                    </a>
+                    <a href="slide-05-procedural-demo.py" class="btn btn-demo">
+                        <span class="btn-icon">🐍</span>Python Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <h2>🚀 Cara Penggunaan</h2>
+        <ol>
+            <li><strong>Pelajari Teori:</strong> Buka slide HTML untuk memahami konsep dasar</li>
+            <li><strong>Praktik di Blender:</strong> Jalankan file Python demo langsung di Blender</li>
+            <li><strong>Eksperimen:</strong> Modifikasi parameter dan lihat hasilnya secara real-time</li>
+        </ol>
+
+        <h2>📋 Cara Menjalankan Python Demo di Blender</h2>
+        <ol>
+            <li>Buka Blender</li>
+            <li>Pergi ke menu <strong>Scripting</strong> > <strong>Open Text Editor</strong></li>
+            <li>Klik <strong>Open</strong> dan pilih file Python demo (.py)</li>
+            <li>Klik tombol <strong>Run Script</strong> (ikon play) atau tekan <strong>Alt+P</strong></li>
+            <li>Lihat hasil material dan objek yang dibuat otomatis</li>
+        </ol>
+
+        <div class="footer">
+            <p>© 2025 Blender Material & Texture Tutorial</p>
+            <p>Dibuat untuk pembelajaran material dan texture di Blender</p>
+        </div>
+    </div>
+</body>
+</html>
